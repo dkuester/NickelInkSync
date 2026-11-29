@@ -628,7 +628,12 @@ real books sent from the Calibre library:
 
 ## Open technical questions
 
-1. **Shine 5 and Vision Color.** Assumed to match the Shine Color; not checked.
+1. **Shine 5, Shine B/W and Vision Color.** Assumed to match the Shine Color;
+   not checked. The owner's Shine B/W is kept as a clean reference
+   (2026-11-29): no plugin, no tests. Open: its firmware line, Qt version
+   and model ID (which of the three names above it is). A read-only look at
+   `.kobo/version` and `just device-check` would tell; until then the
+   plugin and its symbol lists are only known for the Shine Color.
 2. **Whitespace at the end of a block** and other cases the probe books do
    not cover (named entities from a DTD, `xml:space`, `<pre>`), and whether
    KOReader counts a whitespace-only text node in front of the target as a
@@ -639,8 +644,10 @@ real books sent from the Calibre library:
    while Nickel is not running (USB mode); see [Write-back over
    USB](#write-back-over-usb) for whether Nickel takes it. In the plugin
    the database is not written (Nickel writes its own copy back); on 5.18
-   the plugin sets the pulled position in the `Volume` passed to
-   `setVolume` and in the one `VolumeManager::getById` loads while opening
+   the plugin writes through Nickel's own `VolumeManager` as on a Kobo (C7;
+   seen in the Nickel VM, not yet on the device); the way of 0.1.0, setting
+   the pulled position in the `Volume` passed to `setVolume` and in the one
+   `VolumeManager::getById` loads, stays behind `tolino-cli-writes`
    ([docs/nickel-5.18-symbols.md](docs/nickel-5.18-symbols.md)). On Kobo
    4.38.23852 (Libra 2, Qt5) the opening and leaving hooks exist under the
    same names; five of the plugin's helpers do not (`Content::getId` takes

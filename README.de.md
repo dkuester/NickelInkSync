@@ -448,10 +448,12 @@ E-Readers ist nicht nötig (das ist die Kobo- bzw. Tolino-Cloud). Beim Öffnen
 eines Buchs wartet es höchstens etwa 3 Sekunden auf das WLAN (ohne Dialog)
 und 15 Sekunden auf den Server. Damit das Buch an der Server-Position
 öffnet, setzt das Plugin sie kurz vor dem Öffnen in die Zeile des Buchs in
-der Gerätedatenbank, während Nickel läuft: auf dem Kobo über Nickels eigene
-Datenbankfunktionen, wie es das Leseprogramm
-[Kobalt](https://github.com/nicoverbruggen/kobalt) tut, auf dem Tolino mit
-dem Programm `nickelinksync`. In beiden Fällen sichert es vorher einmal am
+der Gerätedatenbank, während Nickel läuft: auf dem Kobo und auf dem Tolino über
+Nickels eigene Datenbankfunktionen, wie es das Leseprogramm
+[Kobalt](https://github.com/nicoverbruggen/kobalt) tut (am Tolino noch
+nicht am Gerät geprüft; legst du `.adds/NickelInkSync/tolino-cli-writes` an,
+schreibt dort wie in 0.1.0 das Programm `nickelinksync`, ohne Dialog). In
+beiden Fällen sichert es vorher einmal am
 Tag die Datenbank nach `.adds/NickelInkSync/backups/` (die zwei neuesten
 bleiben) und verwirft die von Nickel gespeicherten Seiten dieses Kapitels,
 wenn keine davon die Stelle enthält (sonst öffnete Nickel am
