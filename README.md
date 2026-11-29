@@ -465,9 +465,11 @@ Wi-Fi on when it needs it; there is no need for the e-reader's own
 most about 3 seconds for Wi-Fi (no dialog) and 15 seconds for the server.
 To open at the server's position, the plugin puts it into the book's row
 in the device database just before Nickel opens the book, while Nickel
-runs: on a Kobo through Nickel's own database functions, as the reader
-[Kobalt](https://github.com/nicoverbruggen/kobalt) does, on a Tolino with
-the `nickelinksync` program. Either way it first keeps one backup of the
+runs: on a Kobo and on a Tolino through Nickel's own database functions, as
+the reader [Kobalt](https://github.com/nicoverbruggen/kobalt) does (not yet
+checked on a Tolino device; with a file `.adds/NickelInkSync/tolino-cli-writes`
+a Tolino writes with the `nickelinksync` program as in 0.1.0, without the
+dialog). Either way it first keeps one backup of the
 database a day in `.adds/NickelInkSync/backups/` (the two newest), and
 drops the pages of that chapter Nickel has kept rendered unless one of them
 starts at the place (else Nickel would open at the chapter start).

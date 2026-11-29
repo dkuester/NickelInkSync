@@ -543,3 +543,35 @@ device language with certainty. The plugin logs `QLocale()` and
 `QLocale::system()` at start, so a device test can show whether they
 follow Nickel's language setting (`MainWindowController::updateLocale
 (QLocale const&)` exists).
+
+## Nickel's write path on the Tolino (stage C7)
+
+Since C7 the plugin writes a pulled position on a Tolino the way it does on
+a Kobo (`write_through_nickel`, [Kobalt's write path in
+nickel-6.0-symbols.md](nickel-6.0-symbols.md#kobalts-write-path)): every
+symbol is in the Tolino 5.18.264769 list (CI checks them), and
+`updateBookmark` has the 6.0 signature, with a last `int`. The file
+`.adds/NickelInkSync/tolino-cli-writes` brings back the way described
+above (the CLI writes, the plugin sets the `Volume`), without the dialog
+and the surface of C6.
+
+**What the Nickel VM showed (`tolino`, 5.18.279364, 29 November, a plain
+EPUB, no device).** Opening with a newer server position: the plugin
+wrote through Nickel (`ChapterIDBookmarked` and `___PercentRead` changed,
+nothing else), Nickel opened on the page with the pulled point (after
+3 to 7 s under emulation), leaving sent nothing new. The conflict dialog
+(both moved, the server further back) came up with both sides and three
+buttons; "Server übernehmen" took the server's place. The trigger of C6
+opened its main dialog. Not covered: the cached-pages rule (the VM's
+database had no cached pages for the book), the buttons "Gerät behalten"
+and "Später", NickelMenu and the book menu entry.
+
+**`tolino_bookmark`.** On a Tolino `updateBookmark` also writes that
+table, and the last `int` is the page: the row for the book (`uuid` = the
+ContentID of a sideloaded book) went from `current 1, last 6, progress
+0.1667` to `current 0, last 6, progress 0` with the position set, because
+the plugin passes 0. The same at every write. Nickel sets both again at
+the next page turn. What Kobalt passes there is not known (its source is
+not at hand). The log prints the rows before and after (`tolino_bookmark
+before:` / `after:`); the device test looks at what the Shine Color does
+with them (cloud sync, "Zuletzt gelesen", progress in the library).

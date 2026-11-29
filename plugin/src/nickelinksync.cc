@@ -32,10 +32,16 @@
  *   from getById, and once the transaction committed the book's base goes
  *   into state.json (NICKELINKSYNC_BASE).
  *
- *   Tolino (until stage C7 decides): the CLI writes the position into the
- *   book's row in the database Nickel holds open (`pull --live --write
- *   --emit`, SQLite locking, one backup a day) and drops those pages; the
- *   plugin hands Nickel a copy of the Volume with that position
+ *   Tolino (stage C7): the same path as on the Kobo, unless the file
+ *   .adds/NickelInkSync/tolino-cli-writes exists, or Nickel's write symbols
+ *   are missing. `updateBookmark` also calls into the `tolino_bookmark`
+ *   code on a Tolino (docs/nickel-6.0-symbols.md); the log shows the rows of
+ *   that table before and after the write. Not yet tried on a device.
+ *   The way of 0.1.0 stays as the fallback (and then without the dialog and
+ *   the surface of C6): the CLI writes the position into the book's row in
+ *   the database Nickel holds open (`pull --live --write --emit`, SQLite
+ *   locking, one backup a day) and drops those pages; the plugin hands
+ *   Nickel a copy of the Volume with that position
  *   (Content::setChapterIdBookmarked, setPercentRead), and sets the same on
  *   the Volume Nickel passed in. Nickel takes the chapter from that Volume
  *   and the place in the chapter from the row it loads again, so they have
@@ -200,6 +206,9 @@ static const char kKobaltFailsafe[] = "/usr/local/Kobo/libkobalt.so.failsafe";
 static const char kKobaltKeep[] = "/mnt/onboard/.adds/kobalt/uninstall";
 static const char kKobaltRemove[] = "/mnt/onboard/.adds/kobalt/uninstall-now";
 static const char kIgnoreKobalt[] = "/mnt/onboard/.adds/NickelInkSync/ignore-kobalt";
+// A Tolino writes through Nickel like a Kobo; this file makes the CLI write
+// the position instead (the way of 0.1.0).
+static const char kTolinoCliWrites[] = "/mnt/onboard/.adds/NickelInkSync/tolino-cli-writes";
 static const char kKobaltNoticed[] = "/mnt/onboard/.adds/NickelInkSync/kobalt-noticed";
 static const char kOnboard[] = "/mnt/onboard";
 static const char kSideloaded[] = "file:///mnt/onboard/";
@@ -338,8 +347,14 @@ static Notify g_notify = Notify::All;
 
 // Set at the end of a successful init(); every hook passes through until then.
 static bool g_active = false;
-// A Kobo: positions are written through Nickel (a Tolino: by the CLI).
+// A Kobo (not a Tolino): only for the log and the checks that differ.
 static bool g_kobo = false;
+// Positions are written through Nickel (always on a Kobo; on a Tolino unless
+// `tolino-cli-writes` asks for the CLI to write, stage C7), and the
+// conflict dialog and the surface of stage C6 need that path. Without it
+// (a Tolino with that file, or without Nickel's write symbols) the CLI
+// writes the position and a conflict is only reported, as in 0.1.0.
+static bool g_nickel_write = false;
 // Kobalt was found installed: every hook passes through until Nickel
 // restarts.
 static bool g_kobalt = false;
@@ -1063,7 +1078,7 @@ static Pulled pull(const QString &id, const QStringList &extra = QStringList())
 {
     Pulled result;
     QStringList args = book_args("pull", id);
-    args << (g_kobo ? QStringLiteral("--nickel-writes") : QStringLiteral("--write")) << QStringLiteral("--emit")
+    args << (g_nickel_write ? QStringLiteral("--nickel-writes") : QStringLiteral("--write")) << QStringLiteral("--emit")
          << QStringLiteral("--timeout") << QString::fromLatin1(kPullTimeout) << extra;
     QProcess p;
     QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
@@ -1134,7 +1149,7 @@ static Pulled pull(const QString &id, const QStringList &extra = QStringList())
     if (!base.isEmpty()) {
         result.base = QJsonDocument::fromJson(base[0].value(0)).object();
     }
-    if (g_kobo && result.found && stale.isEmpty()) {
+    if (g_nickel_write && result.found && stale.isEmpty()) {
         // Nickel's write path needs the CLI's whole hand-over.
         log_line(QStringLiteral("pull: the CLI named no cached pages (too old?): not taken"));
         result.found = false;
@@ -1176,7 +1191,33 @@ static bool drop_pages(const QString &db, const QStringList &ids)
     return true;
 }
 
-// Kobo: writes the pulled position into the book's row through Nickel, in
+// Tolino: what Nickel's updateBookmark leaves in `tolino_bookmark` (it
+// tail-calls into that code on a Tolino, docs/nickel-6.0-symbols.md; the
+// page number it takes is passed as 0). The three rows touched last, to
+// learn from a device test whether the table follows the position; read on
+// Nickel's connection, nothing written.
+static void log_tolino_bookmarks(const QString &db, const char *when)
+{
+    QSqlDatabase conn = DatabaseAdapter__dbConnection(db, false);
+    QSqlQuery q(conn);
+    if (!q.exec(QStringLiteral("SELECT id, uuid, currentPosition, lastPosition, position, progress, modified FROM "
+                               "tolino_bookmark ORDER BY modified DESC, id DESC LIMIT 3"))) {
+        log_line(QStringLiteral("tolino_bookmark %1: %2").arg(QLatin1String(when), q.lastError().text()));
+        return;
+    }
+    int n = 0;
+    while (q.next()) {
+        log_line(QStringLiteral("tolino_bookmark %1: id %2 uuid %3 current %4 last %5 position %6 progress %7 modified %8")
+                     .arg(QLatin1String(when), q.value(0).toString(), q.value(1).toString(), q.value(2).toString(),
+                          q.value(3).toString(), q.value(4).toString(), q.value(5).toString(), q.value(6).toString()));
+        ++n;
+    }
+    if (n == 0) {
+        log_line(QStringLiteral("tolino_bookmark %1: no rows").arg(QLatin1String(when)));
+    }
+}
+
+// Kobo and Tolino: writes the pulled position into the book's row through Nickel, in
 // one of its transactions, and drops the cached pages that would hide it.
 // The order of the calls follows Kobalt (see the top of this file). Rolls
 // back and reloads Nickel's Volume cache on any failure; false then.
@@ -1203,6 +1244,9 @@ static bool write_through_nickel(const QString &id, const Pulled &p)
     if (!DatabaseAdapter__beginTransaction(db)) {
         log_line(QStringLiteral("write: Nickel has a transaction open, nothing written"));
         return false;
+    }
+    if (!g_kobo) {
+        log_tolino_bookmarks(db, "before");
     }
     alignas(8) unsigned char volume[kVolumeBytes];
     VolumeManager__getById(volume, id, db);
@@ -1239,6 +1283,9 @@ static bool write_through_nickel(const QString &id, const Pulled &p)
     ok = ok && VolumeManager__updateFields(id, changed, {{QStringLiteral("ContentID"), id}}, db);
     // 4.38 has no page cache: the CLI names no pages there (C8).
     ok = ok && (p.stale_pages.isEmpty() || drop_pages(db, p.stale_pages));
+    if (ok && !g_kobo) {
+        log_tolino_bookmarks(db, "after");
+    }
     const bool committed = DatabaseAdapter__endTransaction(db, ok);
     if (!ok || !committed) {
         log_line(QStringLiteral("write: rolled back (written %1, committed %2)").arg(ok).arg(committed));
@@ -1794,7 +1841,7 @@ void _nh_ReadingController__setVolume(ReadingController *self, const Volume *vol
     // The server answered: send what is pending once the book is up (after
     // the conflict dialog, which may answer for a pending book itself).
     if (p.conflict) {
-        if (g_kobo && !kobalt_blocks()) {
+        if (g_nickel_write && !kobalt_blocks()) {
             // Not from inside this call, which Nickel makes from the tap on
             // the book: the dialog comes from the event loop, and the book
             // opens once it is answered. Without a dialog it opens as it is.
@@ -1856,7 +1903,7 @@ void _nh_ReadingController__setVolume(ReadingController *self, const Volume *vol
     // pulled place.
     g_not_synced = id;
     g_not_synced_why = QStringLiteral("Beim Öffnen nicht abgeglichen");
-    if (g_kobo) {
+    if (g_nickel_write) {
         if (!write_through_nickel(id, p)) {
             g_not_synced = id;
             g_not_synced_why = QStringLiteral("Beim Öffnen nicht abgeglichen");
@@ -2376,7 +2423,7 @@ static void menu_dialog(QProcess *p)
 
 static void show_menu()
 {
-    if (!g_active || !g_kobo || kobalt_blocks()) {
+    if (!g_active || !g_nickel_write || kobalt_blocks()) {
         notice_kobalt(0);
         return;
     }
@@ -2386,7 +2433,7 @@ static void show_menu()
 // Mapping from NickelMenu or the dialog: all books that need it.
 static void map_all()
 {
-    if (!g_active || !g_kobo || kobalt_blocks()) {
+    if (!g_active || !g_nickel_write || kobalt_blocks()) {
         notice_kobalt(0);
         return;
     }
@@ -2402,7 +2449,7 @@ static void map_all()
 // stands.
 static void book_entry(const QString &id)
 {
-    if (!g_active || !g_kobo || kobalt_blocks()) {
+    if (!g_active || !g_nickel_write || kobalt_blocks()) {
         notice_kobalt(0);
         return;
     }
@@ -2437,7 +2484,7 @@ static void handle_trigger()
     QFile::remove(QString::fromLatin1(kTrigger));
     log_line(QStringLiteral("trigger: %1").arg(QString::fromUtf8(what)));
     if (what == "sync") {
-        if (!g_active || !g_kobo || kobalt_blocks()) {
+        if (!g_active || !g_nickel_write || kobalt_blocks()) {
             notice_kobalt(0);
             return;
         }
@@ -2480,7 +2527,7 @@ static void (*ActionProxyMixin__setupBookListMenu)(void *, void *, const Volume 
 
 static void add_book_menu_item(void *controller, const Volume *volume, QMenu *menu)
 {
-    if (!g_active || !g_kobo || kobalt_blocks() || !menu || !AbstractNickelMenuController__createMenuTextItem
+    if (!g_active || !g_nickel_write || kobalt_blocks() || !menu || !AbstractNickelMenuController__createMenuTextItem
         || !AbstractMenuController__createAction || !Content__getId) {
         return;
     }
@@ -2595,26 +2642,35 @@ static int nickelinksync_init()
     if (!kobalt_installed()) {
         QFile::remove(QString::fromLatin1(kKobaltNoticed));
     }
-    if (g_kobo && !can_write_through_nickel()) {
-        log_line(QStringLiteral("inactive: Nickel's write path is missing on this Kobo (docs/nickel-%1-symbols.md)")
-                     .arg(QLatin1String(QT_VERSION >= 0x060000 ? "6.0" : "4.38")));
-        return 0;
+    g_nickel_write = g_kobo || !QFileInfo::exists(QString::fromLatin1(kTolinoCliWrites));
+    if (!g_kobo && !g_nickel_write) {
+        log_line(QStringLiteral("Tolino: %1 exists, the CLI writes the position (as in 0.1.0); no dialog, no menu").arg(QString::fromLatin1(kTolinoCliWrites)));
+    }
+    if (g_nickel_write && !can_write_through_nickel()) {
+        if (g_kobo) {
+            log_line(QStringLiteral("inactive: Nickel's write path is missing on this Kobo (docs/nickel-%1-symbols.md)")
+                         .arg(QLatin1String(QT_VERSION >= 0x060000 ? "6.0" : "4.38")));
+            return 0;
+        }
+        log_line(QStringLiteral("Tolino: Nickel's write path is missing in this firmware, the CLI writes the position"));
+        g_nickel_write = false;
     }
     // The messages are German; the locale is logged to learn whether the
     // device language can be told from it.
-    log_line(QStringLiteral("active on a %1 (Qt %7), CLI and configuration in %2; notify = %3, toasts %4, locale %5 (system %6)")
+    log_line(QStringLiteral("active on a %1 (Qt %7), %8 writes the position, CLI and configuration in %2; notify = %3, toasts %4, locale %5 (system %6)")
                  .arg(QLatin1String(g_kobo ? "Kobo" : "Tolino"))
                  .arg(QString::fromLatin1(kDir))
                  .arg(QLatin1String(g_notify == Notify::All ? "all" : g_notify == Notify::Errors ? "errors" : "none"))
                  .arg(QLatin1String(MainWindowController__toast ? "available" : "missing"))
                  .arg(QLocale().name(), QLocale::system().name())
-                 .arg(QString::fromLatin1(qVersion())));
+                 .arg(QString::fromLatin1(qVersion()))
+                 .arg(QLatin1String(g_nickel_write ? "Nickel" : "the CLI")));
     g_active = true;
     // Mods load one after another while Nickel starts; the checks run once
     // the event loop does, and once more when the home screen is up.
     if (QCoreApplication::instance()) {
         QTimer::singleShot(0, qApp, [] { keep_open_hook(); });
-        if (g_kobo) {
+        if (g_nickel_write) {
             QTimer::singleShot(0, qApp, [] { watch_trigger(); });
         }
         QTimer::singleShot(kKobaltToastDelayMs, qApp, [] { keep_open_hook(); });
