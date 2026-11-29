@@ -25,6 +25,45 @@ the same progress.
 >
 > **Download:** release 0.1.0 is published, see [Releases](https://github.com/dkuester/NickelInkSync/releases/tag/v0.1.0).
 
+## Project status
+
+*Status as of 2026-11-30.*
+
+- **Kobo and Tolino plugin: implemented, not under active development.**
+  The plugin works as described [below](#plugin-for-kobo-and-tolino-experimental),
+  but the owner no longer works on it and does not plan further changes for
+  now (this may change). It is maintained through external pull requests
+  only. If you read on a Kobo or Tolino and want a reader that handles
+  progress sync itself, have a look at [Kobalt](https://kobalt.nicoverbruggen.be/),
+  which has grown into a full reader for these devices. NickelInkSync stays
+  usable next to it (the plugin switches itself off while Kobalt is installed,
+  see the plugin section).
+- **Desktop app and command line (macOS, Windows): the active focus**, with
+  the Kindle part as its main interest. How and in which order the Kindle work
+  goes on (reading over MTP, stages M3 and M4) is still the owner's decision.
+- **What is tested on a device:** the conflict dialog (C5) on the Kobo Clara
+  BW (6.0.279225) and the Kobo Libra 2 (4.38.23852). The plugin's own screens
+  (C6: pending list, "sync now", mapping on the device) and the Tolino on
+  Nickel's write path (C7) are **merged but not tested on any device**; they
+  were only run in the Nickel VM and checked in code and fixtures. On the
+  Tolino Shine Color only the behaviour of release 0.1.0 has been tested.
+  The Tolino Shine B/W is not a test device.
+
+## Contributing
+
+External pull requests are welcome, also for the Kobo and Tolino plugin
+(two are open at the moment).
+
+- Pull requests go against `main`. The CI job `check` must pass.
+- Read [SCOPE.md](SCOPE.md) first: it says what the project covers and what
+  it does not, and which device findings are verified.
+- **The owner does not test Kobo or Tolino changes on a device.** Please name
+  your test devices and firmware versions in the pull request, and say what you
+  tried and what you did not. A change that is only built or run in the VM
+  should say so.
+- Bugs and ideas: [Issues](https://github.com/dkuester/NickelInkSync/issues),
+  with the device model and firmware version.
+
 ## Usage
 
 ```sh
@@ -150,8 +189,9 @@ the same way, and into a mapped kepub on a Kobo as the span Nickel stores:
 `#kobo.N.M:offset` on firmware 6.x, `#kobo.N.M` on 4.x (which stores no
 offset, so the book opens at the start of that span, usually a sentence).
 
-**Kindle (experimental).** Kindle support stays as it is until Kobo and
-Tolino are stable: no further work on it, and no device test before 0.1.0.
+**Kindle (experimental).** The Kindle part is the focus of the desktop
+app now; how the work goes on is the owner's decision (see [Project
+status](#project-status)).
 `status` and `push` also read a Kindle's books, for every KFX
 that is mapped to its EPUB (`map add`): the last page read (`lpr` in the
 `.sdr` folder) is translated into the EPUB and sent under its checksum.
@@ -410,9 +450,14 @@ opens there, when you leave the book it sends yours. It calls the same
 and [last agreed position](#the-last-agreed-position).
 
 **What the plugin does and does not do.** The plugin is experimental and is
-tested only on the Kobo Clara BW (firmware 6.0.279225), the Kobo Libra 2
+not under active development (see [Project status](#project-status)). It
+was tested on the Kobo Clara BW (firmware 6.0.279225), the Kobo Libra 2
 (4.38.23852) and the Tolino Shine Color (5.18.279364); on any other
-firmware nobody has checked it.
+firmware nobody has checked it. **Not tested on a device** are the plugin's
+own screens (pending list, "sync now", mapping on the device; C6) on all
+three, and on the Tolino everything that came after release 0.1.0: writing
+through Nickel, the conflict dialog and those screens (C7). The conflict
+dialog itself was tested on the two Kobos only.
 
 - **A conflict** (a book read on both sides since they last agreed, and
   the server's place lies further back) is asked about before the book
@@ -491,8 +536,8 @@ sent, not by the plugin and not by `push` on the computer (unless
 on opening or over USB, takes the server's position again, even though
 the device's "last read" now looks newer.
 
-**Dialog, "sync now", mapping on the device (Kobo only).** The plugin has
-its own dialog: what is on the pending list, which books on the device do
+**Dialog, "sync now", mapping on the device (built for Kobo and Tolino, not tested
+on a device).** The plugin has its own dialog: what is on the pending list, which books on the device do
 not sync, **Jetzt synchronisieren** (sends the pending list and always says
 what came of it) and **Zuordnen …**, which offers, book by book, the library
 originals that fit by title and author (from the index `device prepare`
@@ -554,7 +599,8 @@ the server's position (the log says "opening hook: another mod …").
 - On the computer (USB): Kobo on firmware 4.x and 6.x, Tolino Shine 5,
   Shine Color and Vision Color on firmware 5.x. **Tested** are only the
   Kobo Clara BW 6.0.279225, the Kobo Libra 2 4.38.23852 and the Tolino
-  Shine Color 5.18.279364; the plugin runs on those three (experimental)
+  Shine Color 5.18.279364, and on the Tolino only as far as release 0.1.0
+  goes (see [Project status](#project-status)); the plugin is experimental
 - Sideloaded kepub and EPUB books without DRM
 - For now, put the **same file** on every device. The sync server tells
   books apart by a hash of the file, so a kepub on one device and the original
@@ -619,7 +665,7 @@ git tag v0.1.0 && git push origin v0.1.0
 | | |
 |---|---|
 | Bugs and ideas | [Issues](https://github.com/dkuester/NickelInkSync/issues). Please include your device model and firmware version. |
-| Contributing | Pull requests against `main`. |
+| Contributing | See [Contributing](#contributing). |
 
 ## Credits
 

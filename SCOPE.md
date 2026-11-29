@@ -9,6 +9,25 @@ Status: scope fixed, nothing implemented yet. Findings marked *verified* were
 checked against real device databases (see [Verified findings](#verified-findings));
 everything else is still an assumption.
 
+## Project status (2026-11-30)
+
+- **Kobo and Tolino plugin:** implemented, not under active development
+  (the owner points Kobo and Tolino readers to
+  [Kobalt](https://kobalt.nicoverbruggen.be/)); it stays in the project and
+  is maintained through external pull requests. Contributors name their test
+  devices and firmware in the pull request, because the owner does not test
+  Kobo or Tolino changes on a device (see [README](README.md#contributing)).
+- **Active focus:** the desktop app and command line (macOS, Windows), with
+  the Kindle part as its main interest. The order of the Kindle work (stages
+  M3 and M4, [docs/kindle-mtp-feasibility.md](docs/kindle-mtp-feasibility.md))
+  is still the owner's decision.
+- **What is tested on a device:** the conflict dialog (C5) on the Kobo Clara
+  BW 6.0.279225 and the Libra 2 4.38.23852; release 0.1.0's behaviour on the
+  Tolino Shine Color 5.18.279364. **Not tested on a device:** the plugin's own
+  screens (C6) and the Tolino on Nickel's write path with dialog and screens
+  (C7); both were only run in the Nickel VM and checked in code and fixtures.
+  The Tolino Shine B/W is not a test device.
+
 ## Goals
 
 - Push the current position of a sideloaded book from a Kobo or Tolino to a
@@ -645,7 +664,7 @@ real books sent from the Calibre library:
    USB](#write-back-over-usb) for whether Nickel takes it. In the plugin
    the database is not written (Nickel writes its own copy back); on 5.18
    the plugin writes through Nickel's own `VolumeManager` as on a Kobo (C7;
-   seen in the Nickel VM, not yet on the device); the way of 0.1.0, setting
+   seen in the Nickel VM only, not tested on any device); the way of 0.1.0, setting
    the pulled position in the `Volume` passed to `setVolume` and in the one
    `VolumeManager::getById` loads, stays behind `tolino-cli-writes`
    ([docs/nickel-5.18-symbols.md](docs/nickel-5.18-symbols.md)). On Kobo
