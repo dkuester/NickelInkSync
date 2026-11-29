@@ -126,6 +126,16 @@ die Schritte stehen in den Tabellen unter [`docs/device-tests/`](docs/device-tes
 Entscheidung des Besitzers (2026-11-07): C5, C6 und C7 kommen erst nach 0.1.0. Inhalt, Abhängigkeiten und Status bleiben wie sie waren; die übrigen Etappen
 (C0–C4, C8–C10) stehen im Abschnitt [Kobo-Client](#kobo-client).
 
+
+**Großer Test vor dem Release (2026-11-29):** Die Gerätetests der einzelnen
+Etappen entfallen; vor dem Release 0.1.1 gibt es einen großen Test mit allem
+auf einmal, je ein Termin am Clara BW (Firmware 6.0), am Libra 2 (4.38) und am
+Shine Color: C6 ([Clara BW](docs/device-tests/kobo-clara-bw-6.0-c6.md),
+[Libra 2](docs/device-tests/kobo-libra-2-4.38-c6.md)), dazu der Tolino-Teil
+von C7 (C4 bis C6, der C5-Dialog, der Pull mit gecachten Kapitelseiten). Er
+wird zusammengestellt, wenn C7 fertig ist. Bis dahin gelten C6 und C7 nur
+als gebaut und, wo vermerkt, in der Kobo-VM geprüft.
+
 - [x] **C5 Dialog bei Konflikten** (braucht C4) · **PR #80, wartet auf Review und Merge durch den Besitzer** (Stand 2026-11-08; Übergabe in der Notiz `2026-11-02-kobo-c5-handover.md`)
   - [x] **ich:** Qt-Dialog beim Öffnen mit beiden Ständen und drei Knöpfen
     (`ConfirmationDialog` hat zwei eigene; der dritte ist ein selbst gebautes
@@ -192,7 +202,8 @@ Entscheidung des Besitzers (2026-11-07): C5, C6 und C7 kommen erst nach 0.1.0. I
       erzeugen, eine **Option des Clients** werden (Messung: Tabelle etwa
       0,5 bis 0,8 Mal so groß wie das Buch, Dateiname dann
       `<Gerät>-<Original>.json`; siehe [Optional](#optional-später)).
-  - [ ] **du:** Am Kobo: vorgemerkte Bücher senden, ein kepub zuordnen
+  - [ ] **du:** (zurückgestellt am 2026-11-29: kein eigener Termin, der Test geht
+    in den großen Test vor dem Release, siehe unten) Am Kobo: vorgemerkte Bücher senden, ein kepub zuordnen
     (Termin je Gerät, [Clara BW](docs/device-tests/kobo-clara-bw-6.0-c6.md), [Libra 2](docs/device-tests/kobo-libra-2-4.38-c6.md)).
 - [ ] **C7 Tolino** (braucht C4 bis C6)
   - [ ] **ich:** Dasselbe Plugin auf dem Shine Color; Kobalts Schreibweg
