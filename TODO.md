@@ -12,11 +12,13 @@ Wer: **du** = braucht dich (Gerät, Entscheidung, Zugang) · **ich** = kann ich 
 
 Erledigte Punkte wandern in der Roadmap nach „Recently completed“.
 
-## Aktueller Stand (2026-11-08)
+## Aktueller Stand (2026-11-30)
+
+- **Richtungsänderung des Besitzers (2026-11-30):** [Kobalt](https://kobalt.nicoverbruggen.be/) ist für Kobo und Tolino in den letzten Updates im Grunde der fertige Reader geworden. Das **Kobo- und Tolino-Plugin ruht**: implementiert und im Projekt behalten, aber nicht weiter aktiv entwickelt; Änderungen kommen nur noch über externe PRs (offen: #103 Libra Colour, #104 HTTP Basic). **Schwerpunkt ist der Kindle-Teil der Desktop-App.** Ob, wann und in welcher Reihenfolge M3 und M4 (Release 0.2.0, Block A) wieder aufgenommen werden, entscheidet der Besitzer noch; sie gelten bis dahin weiter als gestoppt (seit 2026-11-08). Die Etappen C0–C10 bleiben stehen, nichts ist gelöscht.
 
 - **Release 0.1.0 ist veröffentlicht (2026-11-08):** [v0.1.0](https://github.com/dkuester/NickelInkSync/releases/tag/v0.1.0), Desktop-Client und CLI (macOS, Windows), Gerätepaket für Kobo (6.0 und 4.x) und Tolino; Kindle experimentell. Gerätetests an Clara BW, Libra 2 und Tolino bestanden, Freigabe-Checkliste unten abgehakt.
-- **Als Nächstes: Release 0.1.1** mit C5 (Konfliktdialog, PR #80, offen), C6 und C7, siehe [Release 0.1.1](#release-011).
-- **Danach Release 0.2.0** (geplant): Kindle über MTP (Spike M1/M2 bestanden, **am 2026-11-08 gestoppt**, M3/M4 ruhen), kepubify 5, Usability-Quick-Wins, siehe [Release 0.2.0](#release-020). **Release 0.3.0** (Lesefortschritt zurück zum Kindle) ist nur ein Plan mit Machbarkeits-Tor.
+- **Release 0.1.1 (Stand `main`, nicht getaggt):** C5 (PR #80), C6 (PR #102) und C7 (PR #105) sind gemergt. **Am Gerät getestet ist nur C5** (Clara BW, Libra 2); C6 und C7 sind nur gebaut und in der Kobo-VM, an Fixtures und im Code geprüft, siehe [Release 0.1.1](#release-011). Ein Gerätetest vor dem Release ist nicht mehr geplant.
+- **Release 0.2.0** (geplant, Reihenfolge offen): Kindle über MTP (Spike M1/M2 bestanden, **am 2026-11-08 gestoppt**, M3/M4 ruhen), kepubify 5, Usability-Quick-Wins, siehe [Release 0.2.0](#release-020). **Release 0.3.0** (Lesefortschritt zurück zum Kindle) ist nur ein Plan mit Machbarkeits-Tor.
 - **Regeln, damit es übersichtlich bleibt:** höchstens zwei Sessions gleichzeitig; Gerätetests bündeln; Doku-Updates gesammelt.
 
 **Reihenfolge der Geräte:** Erst wird alles, was mit dem **Tolino Shine Color
@@ -123,20 +125,16 @@ die Schritte stehen in den Tabellen unter [`docs/device-tests/`](docs/device-tes
 
 ## Release 0.1.1
 
-Entscheidung des Besitzers (2026-11-07): C5, C6 und C7 kommen erst nach 0.1.0. Inhalt, Abhängigkeiten und Status bleiben wie sie waren; die übrigen Etappen
+Entscheidung des Besitzers (2026-11-07): C5, C6 und C7 kommen erst nach 0.1.0. Die übrigen Etappen
 (C0–C4, C8–C10) stehen im Abschnitt [Kobo-Client](#kobo-client).
 
+**Stand (2026-11-30):** C5, C6 und C7 sind gemergt (PR #80, #102, #105). Das Kobo-/Tolino-Plugin ruht seit der Richtungsänderung vom 2026-11-30 (siehe [Aktueller Stand](#aktueller-stand-2026-11-30)); die Etappen unten bleiben als Dokumentation stehen. **Ein Gerätetest vor dem Release ist nicht mehr geplant.** Belegt am Gerät ist nur C5; C6 und C7 gelten als **gebaut und in der VM geprüft, am Gerät ungetestet**. Ob 0.1.1 so getaggt wird, entscheidet der Besitzer.
 
-**Großer Test vor dem Release (2026-11-29):** Die Gerätetests der einzelnen
-Etappen entfallen; vor dem Release 0.1.1 gibt es einen großen Test mit allem
-auf einmal, je ein Termin am Clara BW (Firmware 6.0), am Libra 2 (4.38) und am
-Shine Color: C6 ([Clara BW](docs/device-tests/kobo-clara-bw-6.0-c6.md),
+**Großer Test vor dem Release (2026-11-29): offen, nur auf Anfrage oder bei Wiederaufnahme des Plugins.** Er war geplant als je ein Termin am Clara BW (Firmware 6.0), am Libra 2 (4.38) und am Shine Color: C6 ([Clara BW](docs/device-tests/kobo-clara-bw-6.0-c6.md),
 [Libra 2](docs/device-tests/kobo-libra-2-4.38-c6.md)), dazu der Tolino-Teil
-von C7 (C4 bis C6, der C5-Dialog, der Pull mit gecachten Kapitelseiten). Er
-wird zusammengestellt, wenn C7 fertig ist. Bis dahin gelten C6 und C7 nur
-als gebaut und, wo vermerkt, in der Kobo-VM geprüft.
+von C7 ([Anleitung](docs/device-tests/tolino-shine-color-5.18-c7.md); C4 bis C6, der C5-Dialog, der Pull mit gecachten Kapitelseiten). Die Anleitungen liegen bereit; sie nennen noch die Branches der gemergten PRs und müssten vor einem Termin auf `main` umgestellt werden. Externe Beitragende nennen ihre Testgeräte im PR (siehe [README](README.md#contributing)).
 
-- [x] **C5 Dialog bei Konflikten** (braucht C4) · **PR #80, wartet auf Review und Merge durch den Besitzer** (Stand 2026-11-08; Übergabe in der Notiz `2026-11-02-kobo-c5-handover.md`)
+- [x] **C5 Dialog bei Konflikten** (braucht C4) · **PR #80 gemergt** (2026-11-09; Übergabe in der Notiz `2026-11-02-kobo-c5-handover.md`)
   - [x] **ich:** Qt-Dialog beim Öffnen mit beiden Ständen und drei Knöpfen
     (`ConfirmationDialog` hat zwei eigene; der dritte ist ein selbst gebautes
     `N3ButtonLabel`), Antwort an die CLI über `--answered`, Qt5- und
@@ -161,7 +159,7 @@ als gebaut und, wo vermerkt, in der Kobo-VM geprüft.
       meldet nichts ohne sie.
   - Nicht belegt: der Dialog am Tolino (bis C7), die Fassung gegen weitere
     Firmwarestände.
-- [ ] **C6 Oberfläche** (braucht C5) · PR offen (Branch `claude/c6-surface`)
+- [~] **C6 Oberfläche** (braucht C5) · **PR #102 gemergt, am Gerät ungetestet**
   - [x] **ich:** Vormerkliste, „Jetzt synchronisieren“, Zuordnen am Gerät
     aus dem Index (Vorschläge nach Titel und Autor); Einstieg über
     NickelMenu-Datei und Buchmenü.
@@ -202,10 +200,9 @@ als gebaut und, wo vermerkt, in der Kobo-VM geprüft.
       erzeugen, eine **Option des Clients** werden (Messung: Tabelle etwa
       0,5 bis 0,8 Mal so groß wie das Buch, Dateiname dann
       `<Gerät>-<Original>.json`; siehe [Optional](#optional-später)).
-  - [ ] **du:** (zurückgestellt am 2026-11-29: kein eigener Termin, der Test geht
-    in den großen Test vor dem Release, siehe unten) Am Kobo: vorgemerkte Bücher senden, ein kepub zuordnen
+  - [ ] **du:** (offen, nur auf Anfrage oder bei Wiederaufnahme des Plugins; zurückgestellt am 2026-11-29, seit 2026-11-30 kein Termin mehr geplant) Am Kobo: vorgemerkte Bücher senden, ein kepub zuordnen
     (Termin je Gerät, [Clara BW](docs/device-tests/kobo-clara-bw-6.0-c6.md), [Libra 2](docs/device-tests/kobo-libra-2-4.38-c6.md)).
-- [ ] **C7 Tolino** (braucht C4 bis C6) · PR offen (Branch `claude/c7-tolino-745a8f`, baut auf `claude/c6-surface`, PR #102)
+- [~] **C7 Tolino** (braucht C4 bis C6) · **PR #105 gemergt, am Gerät ungetestet**
   - [~] **ich:** Dasselbe Plugin auf dem Shine Color; Kobalts Schreibweg
     dort prüfen (Kobalt schreibt auf `develop` seit 8b144d2 auch auf dem
     Tolino, mit `tolino_bookmark`; für den Vergleich mit Kobalt daneben
@@ -231,7 +228,7 @@ als gebaut und, wo vermerkt, in der Kobo-VM geprüft.
     - **Shine B/W:** bleibt ein sauberes Referenzgerät (2026-11-29), kein
       Test. Offen: Firmware-Linie, Qt-Version, Modell-ID (SCOPE, offene
       Fragen 1).
-  - [ ] **du:** (Anleitung: [docs/device-tests/tolino-shine-color-5.18-c7.md](docs/device-tests/tolino-shine-color-5.18-c7.md)) Dieselben Tests wie C4 bis C6 am Tolino. **Der Test wird
+  - [ ] **du:** (offen, nur auf Anfrage oder bei Wiederaufnahme; Anleitung: [docs/device-tests/tolino-shine-color-5.18-c7.md](docs/device-tests/tolino-shine-color-5.18-c7.md)) Dieselben Tests wie C4 bis C6 am Tolino. **Der Test wird
     größer (ein Termin am Shine Color):** Tests C4 bis C6; der C5-Dialog (drei
     Knöpfe und ×, „Später“ mit erneutem Öffnen, `deferred_at`); und der Pull
     mit gecachten Kapitelseiten (`8478f21`, Weg B: eine gecachte Seite, die
@@ -1455,6 +1452,8 @@ nach einem Release Erfahrung mit einzelnen.
   - [x] **du:** Am Gerät geprüft (2026-11-01, siehe C3).
 
 ## Kobo-Client
+
+**Ruht seit 2026-11-30** (Richtungsänderung, siehe [Aktueller Stand](#aktueller-stand-2026-11-30)): Das Plugin ist umgesetzt (C0–C7 gemergt, C8–C10 für Kobo 4.x), wird aber nicht weiter aktiv entwickelt; Änderungen nur über externe PRs. Am Gerät getestet ist der Stand von 0.1.0 (Freigabe-Checkliste) und C5 (nur an den beiden Kobos); **C6 und C7 sind ungetestet.** Der Text unten ist der Stand der Planung und bleibt als Dokumentation.
 
 Client auf dem Gerät (ein Plugin für Kobo 6.0 und Tolino 5.18, dazu eine
 Qt5-Fassung für Kobo 4.x), geplant

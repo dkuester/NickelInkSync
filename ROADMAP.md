@@ -48,9 +48,19 @@ workflow, release notes, and the tag (owner only). The checklist is in
 
 ## Release 0.1.1
 
-C5 (the conflict dialog, done and checked on two Kobos, PR #80 waiting for the merge), C6 (the plugin's own screens:
-pending list, "sync now", mapping on the device) and C7 (the Tolino on the
-same write path as the Kobo), moved here from 0.1.0 on 2026-11-07.
+C5 (the conflict dialog, PR #80), C6 (the plugin's own screens: pending
+list, "sync now", mapping on the device; PR #102) and C7 (the Tolino on the
+same write path as the Kobo; PR #105), moved here from 0.1.0 on 2026-11-07.
+All three are merged (state of 2026-11-30). **Only C5 was tested on a device**
+(Kobo Clara BW 6.0.279225 and Libra 2 4.38.23852); C6 and C7 are built and
+were checked in the Nickel VM, in fixtures and in code, not on any device.
+No device test is planned before the release any more; it stays open, on
+request or if work on the plugin resumes. The Kobo and Tolino plugin is not
+under active development since 2026-11-30 (the owner's decision, after
+[Kobalt](https://kobalt.nicoverbruggen.be/) grew into a full reader for these
+devices); the focus is the Kindle part of the desktop app, and the owner has
+not yet decided when stages M3 and M4 of 0.2.0 resume. Whether 0.1.1 is
+tagged is the owner's call.
 
 ## Release 0.2.0
 
