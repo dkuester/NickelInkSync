@@ -205,14 +205,33 @@ als gebaut und, wo vermerkt, in der Kobo-VM geprüft.
   - [ ] **du:** (zurückgestellt am 2026-11-29: kein eigener Termin, der Test geht
     in den großen Test vor dem Release, siehe unten) Am Kobo: vorgemerkte Bücher senden, ein kepub zuordnen
     (Termin je Gerät, [Clara BW](docs/device-tests/kobo-clara-bw-6.0-c6.md), [Libra 2](docs/device-tests/kobo-libra-2-4.38-c6.md)).
-- [ ] **C7 Tolino** (braucht C4 bis C6)
-  - [ ] **ich:** Dasselbe Plugin auf dem Shine Color; Kobalts Schreibweg
+- [ ] **C7 Tolino** (braucht C4 bis C6) · PR offen (Branch `claude/c7-tolino-745a8f`, baut auf `claude/c6-surface`, PR #102)
+  - [~] **ich:** Dasselbe Plugin auf dem Shine Color; Kobalts Schreibweg
     dort prüfen (Kobalt schreibt auf `develop` seit 8b144d2 auch auf dem
     Tolino, mit `tolino_bookmark`; für den Vergleich mit Kobalt daneben
     `ignore-kobalt` anlegen, N7). Wenn
     er geht, ersetzt er dort den heutigen Weg B (CLI schreibt, verwirft die
     Seiten im Cache, N5); sonst bleibt Weg B.
-  - [ ] **du:** Dieselben Tests wie C4 bis C6 am Tolino. **Der Test wird
+    - Gebaut: Das Plugin schreibt auf dem Tolino wie am Kobo über Nickel
+      (`g_nickel_write`), samt Konfliktdialog (C5) und Oberfläche (C6);
+      alle Symbole sind in der Tolino-5.18-Liste (CI). Weg B bleibt als
+      Rückfall: Datei `.adds/NickelInkSync/tolino-cli-writes` (oder fehlende
+      Schreib-Symbole), dann wie in 0.1.0 und ohne Dialog.
+    - Belegt in der Nickel-VM (`tolino`, 5.18.279364, 29.11., kein Gerät):
+      Pull über Nickel, Öffnen an der Stelle, Konfliktdialog mit drei
+      Knöpfen („Server übernehmen“), C6-Hauptdialog.
+      `docs/nickel-5.18-symbols.md`, „Nickel's write path on the Tolino“.
+    - **Offen:** `updateBookmark` schreibt auf dem Tolino auch
+      `tolino_bookmark`; das Plugin gibt als Seite 0 mit, in der VM sanken
+      `current` und `progress` auf 0 (Nickel setzt sie beim Blättern neu).
+      Welche Seite Kobalt mitgibt, ist nicht bekannt; die Entscheidung
+      „Nickels Weg ersetzt Weg B“ fällt nach dem Gerätetest.
+    - Nicht belegt (nur am Gerät): Seiten-Cache-Regel, „Gerät behalten“ und
+      „Später“, NickelMenu und Buchmenü am Tolino.
+    - **Shine B/W:** bleibt ein sauberes Referenzgerät (2026-11-29), kein
+      Test. Offen: Firmware-Linie, Qt-Version, Modell-ID (SCOPE, offene
+      Fragen 1).
+  - [ ] **du:** (Anleitung: [docs/device-tests/tolino-shine-color-5.18-c7.md](docs/device-tests/tolino-shine-color-5.18-c7.md)) Dieselben Tests wie C4 bis C6 am Tolino. **Der Test wird
     größer (ein Termin am Shine Color):** Tests C4 bis C6; der C5-Dialog (drei
     Knöpfe und ×, „Später“ mit erneutem Öffnen, `deferred_at`); und der Pull
     mit gecachten Kapitelseiten (`8478f21`, Weg B: eine gecachte Seite, die
