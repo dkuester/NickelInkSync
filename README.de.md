@@ -27,6 +27,46 @@ teilen.
 >
 > **Download:** Release 0.1.0 ist veröffentlicht, siehe [Releases](https://github.com/dkuester/NickelInkSync/releases/tag/v0.1.0).
 
+## Projektstand
+
+*Stand: 2026-11-30.*
+
+- **Kobo- und Tolino-Plugin: umgesetzt, nicht in aktiver Entwicklung.**
+  Das Plugin arbeitet wie [unten](#plugin-für-kobo-und-tolino-experimentell)
+  beschrieben, aber der Besitzer arbeitet nicht mehr daran und plant vorerst
+  keine weiteren Änderungen (das kann sich ändern). Gepflegt wird es nur über
+  externe Pull-Requests. Wer auf einem Kobo oder Tolino liest und einen Reader
+  möchte, der den Fortschritt selbst abgleicht, findet in
+  [Kobalt](https://kobalt.nicoverbruggen.be/) einen vollständigen Reader für
+  diese Geräte. NickelInkSync lässt sich daneben weiter nutzen (das Plugin
+  schaltet sich bei installiertem Kobalt selbst ab, siehe Abschnitt Plugin).
+- **Desktop-App und Kommandozeile (macOS, Windows): der aktive Schwerpunkt**,
+  mit dem Kindle-Teil als Hauptinteresse. Wie und in welcher Reihenfolge die
+  Kindle-Arbeit weitergeht (Lesen über MTP, Etappen M3 und M4), entscheidet der
+  Besitzer noch.
+- **Was am Gerät getestet ist:** der Konfliktdialog (C5) am Kobo Clara BW
+  (6.0.279225) und am Kobo Libra 2 (4.38.23852). Die eigene Oberfläche des
+  Plugins (C6: Vormerkliste, „Jetzt synchronisieren“, Zuordnen am Gerät) und
+  der Tolino auf Nickels Schreibweg (C7) sind **gemergt, aber an keinem Gerät
+  getestet**; sie wurden nur in der Nickel-VM ausgeführt und im Code und an
+  Fixtures geprüft. Am Tolino Shine Color ist nur das Verhalten von Release
+  0.1.0 getestet. Der Tolino Shine B/W ist kein Testgerät.
+
+## Mitwirken
+
+Externe Pull-Requests sind willkommen, auch für das Kobo- und Tolino-Plugin
+(zwei sind gerade offen).
+
+- Pull-Requests gehen gegen `main`. Der CI-Job `check` muss bestehen.
+- Lies zuerst [SCOPE.md](SCOPE.md) (englisch): Dort steht, was das Projekt
+  abdeckt und was nicht, und welche Geräte-Befunde belegt sind.
+- **Der Besitzer testet Kobo- oder Tolino-Änderungen nicht selbst am Gerät.**
+  Nenne bitte im Pull-Request deine Testgeräte und Firmware-Versionen und
+  schreib, was du ausprobiert hast und was nicht. Eine Änderung, die nur
+  gebaut oder in der VM ausgeführt wurde, sagt das.
+- Fehler und Ideen: [Issues](https://github.com/dkuester/NickelInkSync/issues),
+  mit Gerätemodell und Firmware-Version.
+
 ## Benutzung
 
 ```sh
@@ -160,9 +200,9 @@ als die Stelle, die Nickel speichert: `#kobo.N.M:offset` auf Firmware 6.x,
 `#kobo.N.M` auf 4.x (die keinen Offset speichert; das Buch öffnet dann am
 Anfang dieses Abschnitts, meist eines Satzes).
 
-**Kindle (experimentell).** Die Kindle-Unterstützung bleibt, wie sie ist,
-bis Kobo und Tolino stabil laufen: keine Weiterentwicklung und kein
-Gerätetest vor 0.1.0. `status` und `push` lesen auch die Bücher eines Kindle, und
+**Kindle (experimentell).** Der Kindle-Teil ist jetzt der Schwerpunkt der
+Desktop-App; wie die Arbeit weitergeht, entscheidet der Besitzer (siehe
+[Projektstand](#projektstand)). `status` und `push` lesen auch die Bücher eines Kindle, und
 zwar jedes KFX, das seiner EPUB zugeordnet ist (`map add`): Die zuletzt
 gelesene Seite (`lpr` im `.sdr`-Ordner) wird in die EPUB übersetzt und
 unter deren Prüfsumme gesendet. Auf den Kindle wird nichts geschrieben,
@@ -393,10 +433,15 @@ seitengeladenen Buchs holt es eine neuere Position vom Server, und das Buch
 Programm `nickelinksync` auf dem Gerät auf und folgt derselben Regel
 `confirm` und dem [zuletzt abgeglichenen Position](#zuletzt-abgeglichene-position).
 
-**Was das Plugin kann und was nicht.** Das Plugin ist experimentell und nur auf
-dem Kobo Clara BW (Firmware 6.0.279225), dem Kobo Libra 2 (4.38.23852) und
+**Was das Plugin kann und was nicht.** Das Plugin ist experimentell und wird
+nicht aktiv weiterentwickelt (siehe [Projektstand](#projektstand)). Es wurde
+auf dem Kobo Clara BW (Firmware 6.0.279225), dem Kobo Libra 2 (4.38.23852) und
 dem Tolino Shine Color (5.18.279364) getestet; auf anderer Firmware hat es
-niemand geprüft.
+niemand geprüft. **Nicht am Gerät getestet** sind die eigene Oberfläche des
+Plugins (Vormerkliste, „Jetzt synchronisieren“, Zuordnen am Gerät; C6) auf
+allen dreien und am Tolino alles, was nach Release 0.1.0 dazukam: Schreiben
+über Nickel, der Konfliktdialog und diese Oberfläche (C7). Der Konfliktdialog
+selbst wurde nur an den beiden Kobos getestet.
 
 - **Ein Konflikt** (ein Buch, das seit dem letzten Abgleich auf beiden
   Seiten weitergelesen wurde, und die Stelle des Servers liegt weiter
@@ -477,7 +522,7 @@ ist; der nächste `pull`, beim Öffnen oder per USB, übernimmt wieder die
 Server-Position, auch wenn „zuletzt gelesen“ auf dem Gerät jetzt neuer
 aussieht.
 
-**Dialog, „Jetzt synchronisieren“, Zuordnen am Gerät (nur Kobo).** Das Plugin
+**Dialog, „Jetzt synchronisieren“, Zuordnen am Gerät (für Kobo und Tolino gebaut, an keinem Gerät getestet).** Das Plugin
 hat einen eigenen Dialog: was auf der Vormerkliste steht, welche Bücher auf
 dem Gerät nicht synchronisiert werden, **Jetzt synchronisieren** (sendet die
 Vormerkliste und sagt immer, was daraus wurde) und **Zuordnen …**, das Buch
@@ -539,7 +584,8 @@ dann öffnet ein Buch, ohne die Position vom Server zu holen (das Log sagt
 - Am Rechner (USB): Kobo mit Firmware 4.x und 6.x sowie Tolino Shine 5,
   Shine Color und Vision Color mit Firmware 5.x. **Getestet** sind nur der
   Kobo Clara BW 6.0.279225, der Kobo Libra 2 4.38.23852 und der Tolino Shine
-  Color 5.18.279364; das Plugin läuft auf diesen dreien (experimentell)
+  Color 5.18.279364, am Tolino nur im Umfang von Release 0.1.0 (siehe
+  [Projektstand](#projektstand)); das Plugin ist experimentell
 - Seitengeladene kepub- und EPUB-Bücher ohne DRM
 - Vorerst muss auf jedem Gerät **dieselbe Datei** liegen. Der Sync-Server
   erkennt Bücher an einer Prüfsumme der Datei, ein kepub auf dem einen und das
@@ -603,7 +649,7 @@ als Artefakte baut.
 | | |
 |---|---|
 | Fehler und Ideen | [Issues](https://github.com/dkuester/NickelInkSync/issues). Bitte Gerätemodell und Firmware-Version angeben. |
-| Mitwirken | Pull-Requests gegen `main`. |
+| Mitwirken | Siehe [Mitwirken](#mitwirken). |
 
 ## Danksagung
 
