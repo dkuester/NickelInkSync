@@ -8,14 +8,14 @@ Was die Nickel-VM (Firmware 5.18.279364, ohne Gerät) schon gezeigt hat: Pull ü
 
 ## Voraussetzungen
 
-1. **Rechner, Ordner und Branch** (Terminal). Solange PR #102 (C6) nicht gemergt ist, baut der Branch darauf auf:
+1. **Rechner, Ordner und Branch** (Terminal). C6 (PR #102) und C7 (PR #105) sind in `main` gemergt:
 
    ```bash
    cd ~/GitHub/inksync
-   git fetch && git switch claude/c7-tolino-745a8f && git pull
+   git fetch && git switch main && git pull
    ```
 
-   Der Ordner muss sauber sein (`git status`). Sind #102 und der PR zu C7 gemergt: `git switch main && git pull` und das Paket neu bauen.
+   Der Ordner muss sauber sein (`git status`). Das Paket danach frisch bauen (Schritt 2).
 
 2. **Paket frisch bauen** (Docker muss laufen; ein altes Paket in `dist/` hat schon Testrunden verdorben):
 
