@@ -5,7 +5,7 @@ Kobo and Tolino e-readers (and KOReader) through a
 [koreader-sync-server](https://github.com/koreader/koreader-sync-server)
 (KOSync protocol).
 
-Status: scope fixed, nothing implemented yet. Findings marked *verified* were
+Status: scope fixed and implemented (see Project status below). Findings marked *verified* were
 checked against real device databases (see [Verified findings](#verified-findings));
 everything else is still an assumption.
 

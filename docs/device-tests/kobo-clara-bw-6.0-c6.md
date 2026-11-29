@@ -9,10 +9,10 @@ Gerät: Kobo Clara BW, Firmware **6.0.279225** (Qt 6). Ein Termin deckt die Ober
 
    ```bash
    cd ~/GitHub/inksync
-   git fetch && git switch claude/c6-surface && git pull
+   git fetch && git switch main && git pull
    ```
 
-   Der Ordner muss sauber sein (`git status`). Nach dem Merge: `git switch main && git pull`.
+   Der Ordner muss sauber sein (`git status`). Danach das Paket frisch bauen (Schritt 2).
 
 2. **Paket frisch bauen** (Docker muss laufen):
 
