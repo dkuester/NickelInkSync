@@ -377,7 +377,13 @@ sich beide bewegt haben (`always` fragt weiterhin jedes Mal).
 
 Das Passwort steht nur in dieser Datei, nie in der Befehlszeile. Halte die
 Datei privat (`chmod 600`); NickelInkSync warnt, wenn andere sie lesen
-können. Unter macOS und Windows kann der Schlüssel stattdessen im
+können. Wenn `password` gesetzt ist, sendet jede Anfrage das Passwort auch
+per HTTP Basic Authentication (Base64 schützt es nicht). Mit nur `key`
+werden keine Basic-Zugangsdaten gesendet. Bei `http://` kann jeder auf dem
+Netzwerkweg das Passwort lesen; nutze ein vertrauenswürdiges Netzwerk oder
+HTTPS.
+
+Unter macOS und Windows kann der Schlüssel stattdessen im
 Schlüsselbund (Windows: Anmeldeinformationsverwaltung) liegen: Stehen
 weder `password` noch `key` in der Datei, sucht die CLI dort (Dienst
 „NickelInkSync“, Konto `<user>@<server>`). Die Einstellungen des

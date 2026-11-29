@@ -347,8 +347,10 @@ password = your password
 
 - The password is only read from this file, never from the command line.
   Keep the file private (`chmod 600`); NickelInkSync warns if others can
-  read it. Only the MD5 of the password is sent, as the KOSync protocol
-  requires.
+  read it. When `password` is set, each request also sends it using HTTP
+  Basic authentication (base64 encoding does not protect it). With only
+  `key`, no Basic credentials are sent. Over `http://`, anyone on the
+  network path can read the password; use a trusted network or HTTPS.
 - On macOS and Windows the key can live in the system keychain
   (Credential Manager on Windows) instead: without `password` and `key` in
   the file, the CLI looks there (service "NickelInkSync", account
