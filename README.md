@@ -16,6 +16,22 @@ if needed. Remove the marker to opt out. Only mark your own downloads.
 The marker cannot verify origin or remove DRM. Map the original EPUB and
 prepare the device as usual. Books under `file:///mnt/onboard/` need no marker.
 
+### Optional automatic mapping for Calibre-Web Automated
+
+If Nickel already syncs to your trusted CWA server over HTTPS, create
+an empty `.adds/NickelInkSync/cwa-auto-map` file once. On a live lookup
+of an unmarked UUID, the helper asks that server for metadata using the
+token in Kobo eReader.conf. This may send a purchased book's UUID to
+your server too. Leave this option off if you do not want that.
+
+The helper only accepts download paths under the same token endpoint
+(`download/<number>/kepub` or `download/<number>/epub`). It requests the
+EPUB, caches it under `.adds/NickelInkSync/originals/`, builds the table,
+and creates the book marker. The first open needs Wi-Fi and can take
+longer. A failed lookup leaves the book unmarked. Removing
+`cwa-auto-map` stops automatic lookups. Existing markers and cached
+EPUBs remain. Remove the individual markers too to stop syncing them.
+
 [Scope](SCOPE.md) · [Roadmap](ROADMAP.md) · [Deutsch](README.de.md)
 
 </div>

@@ -702,6 +702,14 @@ impl DeviceDb {
 
   /// Store and CWA rows look alike. Only include explicitly selected UUIDs.
   pub fn sideloaded_books(&self) -> Result<Vec<Book>, rusqlite::Error> {
+    self.books_with_candidate(None)
+  }
+
+  // Only the live CWA lookup may inspect a single unmarked download.
+  pub(crate) fn books_with_candidate(
+    &self,
+    candidate: Option<&str>,
+  ) -> Result<Vec<Book>, rusqlite::Error> {
     let opted_in = self
       .root
       .as_ref()
@@ -714,7 +722,7 @@ impl DeviceDb {
          OR (?2 AND MimeType = 'application/x-kobo-epub+zip' AND length(ContentID) = 36))
        ORDER BY ContentID",
     )?;
-    let enabled = opted_in.as_ref().is_some_and(|dir| dir.is_dir());
+    let enabled = candidate.is_some() || opted_in.as_ref().is_some_and(|dir| dir.is_dir());
     let books = stmt.query_map(rusqlite::params![ONBOARD, enabled], |row| {
       Ok(Book {
         content_id: row.get(0)?,
@@ -732,7 +740,8 @@ impl DeviceDb {
       let id = &book.content_id;
       id.starts_with(ONBOARD)
         || (is_uuid(id)
-          && opted_in.as_ref().is_some_and(|dir| dir.join(id).is_file())
+          && (candidate == Some(id.as_str())
+            || opted_in.as_ref().is_some_and(|dir| dir.join(id).is_file()))
           && self
             .root
             .as_ref()

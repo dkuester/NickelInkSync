@@ -418,6 +418,11 @@ impl Session {
       None if family == "Tolino" => PointFlavor::AllNodes,
       None => PointFlavor::JoinText,
     };
+    if let Some(id) = options.content_id.as_deref().filter(|_| options.live) {
+      if let Err(error) = crate::cwa::auto_map(&device, id, options.timeout) {
+        eprintln!("nickelinksync: CWA auto-mapping unavailable: {error}");
+      }
+    }
     let books = select(
       device.db.sideloaded_books()?,
       options.book.as_deref(),

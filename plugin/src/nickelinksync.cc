@@ -222,7 +222,8 @@ static bool sync_enabled(const QString &id)
     static const QRegularExpression uuid(QStringLiteral(
         "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"));
     return id.size() == 36 && uuid.match(id).hasMatch()
-        && QFileInfo(QString::fromLatin1(kDir) + QStringLiteral("/uuid-kepubs/") + id).isFile()
+        && (QFileInfo(QString::fromLatin1(kDir) + QStringLiteral("/uuid-kepubs/") + id).isFile()
+            || QFileInfo(QString::fromLatin1(kDir) + QStringLiteral("/cwa-auto-map")).isFile())
         && QFileInfo(QString::fromLatin1(kOnboard) + QStringLiteral("/.kobo/kepub/") + id).isFile();
 }
 static const qint64 kLogMaxBytes = 128 * 1024;
