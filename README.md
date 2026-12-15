@@ -4,6 +4,18 @@
 
 **Sync the reading progress of sideloaded ebooks between Kobo, Tolino and KOReader.**
 
+### Optional UUID kepubs on Kobo
+
+The Libra Colour (4.46.23852, contributor tested) stores Calibre-Web
+Automated downloads and Kobo Store purchases under the same kind of ID.
+By default NickelInkSync ignores both. For a DRM-free book you supplied,
+find its UUID in the CWA library and check that `.kobo/kepub/<UUID>` exists
+on the Kobo. Create an empty file named exactly that UUID in
+`.adds/NickelInkSync/uuid-kepubs/` on the device. Create the directory
+if needed. Remove the marker to opt out. Only mark your own downloads.
+The marker cannot verify origin or remove DRM. Map the original EPUB and
+prepare the device as usual. Books under `file:///mnt/onboard/` need no marker.
+
 [Scope](SCOPE.md) · [Roadmap](ROADMAP.md) · [Deutsch](README.de.md)
 
 </div>

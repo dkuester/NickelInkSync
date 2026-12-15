@@ -144,6 +144,7 @@
 #include <QFile>
 #include <QFileSystemWatcher>
 #include <QFileInfo>
+#include <QRegularExpression>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLabel>
@@ -212,6 +213,18 @@ static const char kTolinoCliWrites[] = "/mnt/onboard/.adds/NickelInkSync/tolino-
 static const char kKobaltNoticed[] = "/mnt/onboard/.adds/NickelInkSync/kobalt-noticed";
 static const char kOnboard[] = "/mnt/onboard";
 static const char kSideloaded[] = "file:///mnt/onboard/";
+
+static bool sync_enabled(const QString &id)
+{
+    if (id.startsWith(QString::fromLatin1(kSideloaded))) {
+        return true;
+    }
+    static const QRegularExpression uuid(QStringLiteral(
+        "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"));
+    return id.size() == 36 && uuid.match(id).hasMatch()
+        && QFileInfo(QString::fromLatin1(kDir) + QStringLiteral("/uuid-kepubs/") + id).isFile()
+        && QFileInfo(QString::fromLatin1(kOnboard) + QStringLiteral("/.kobo/kepub/") + id).isFile();
+}
 static const qint64 kLogMaxBytes = 128 * 1024;
 // Seconds per request for pull, and how long opening may wait for it as a
 // whole (CLI start, database, backup, hash, two requests).
@@ -1801,7 +1814,7 @@ void _nh_ReadingController__setVolume(ReadingController *self, const Volume *vol
     g_unasked_id.clear();
     g_taken_id.clear();
     g_taken_page.clear();
-    if (!id.startsWith(QString::fromLatin1(kSideloaded))) {
+    if (!sync_enabled(id)) {
         open_original(self, volume, bookmark);
         return;
     }
@@ -2037,7 +2050,7 @@ void _nh_ReadingView__leavingReadingExperience(ReadingView *self)
     const bool on_unasked_page = !g_unasked_at.isEmpty() && g_unasked_id == g_open_id && leaving_at == g_unasked_at;
     // First Nickel saves the position.
     ReadingView__leavingReadingExperience(self);
-    if (!g_open_id.startsWith(QString::fromLatin1(kSideloaded))) {
+    if (!sync_enabled(g_open_id)) {
         return;
     }
     const QString id = g_open_id;
@@ -2536,7 +2549,7 @@ static void add_book_menu_item(void *controller, const Volume *volume, QMenu *me
 #else
     const QString id = Content__getId(volume);
 #endif
-    if (!id.startsWith(QString::fromLatin1(kSideloaded))) {
+    if (!sync_enabled(id)) {
         return;
     }
     QWidget *item = AbstractNickelMenuController__createMenuTextItem(controller, menu, QStringLiteral("NickelInkSync"),
