@@ -1292,6 +1292,11 @@ static bool write_through_nickel(const QString &id, const Pulled &p)
         Repository__refreshCache_Volume(db);
         return false;
     }
+    // On Libra Colour 4.46, getById can still return the old bookmark
+    // after a successful commit. Invalidate before opening the volume.
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
+    Repository__refreshCache_Volume(db);
+#endif
     log_line(QStringLiteral("write: %1 through Nickel, %2 cached page(s) dropped").arg(position).arg(p.stale_pages.size()));
     return true;
 }
@@ -2065,7 +2070,15 @@ void _nh_ReadingView__leavingReadingExperience(ReadingView *self)
         }
         return;
     }
-    when_online(kWifiLeaveWaitS, [id] { start_push(id); });
+    when_online(kWifiLeaveWaitS, [id] {
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
+        // On 4.46 the helper can read the previous bookmark immediately
+        // after leaving. Give Nickel time to finish saving without blocking.
+        QTimer::singleShot(1000, qApp, [id] { start_push(id); });
+#else
+        start_push(id);
+#endif
+    });
 }
 
 // ---- Stage C6: the dialog, "sync now", mapping a book on the device ------
