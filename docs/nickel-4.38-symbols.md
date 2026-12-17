@@ -72,7 +72,7 @@ differences in the symbols, all exported by 4.38:
 | Build the place | none | no `ContentLocation::create`; Kobalt passes the position string itself (chapter path `#` element ID, no text offset on 4.x) |
 | Set the percentage, status | `_ZN7Content14setPercentReadERK8QVariant`, `_ZN7Content13setReadStatusE13ReadingStatus`, `_ZN7Content19setFirstTimeReadingERK8QVariant` | none |
 | Store | `_ZN13VolumeManager12updateFieldsERK7QStringRK4QMapIS0_8QVariantES7_S2_` | none |
-| After a failure | `_ZN10Repository12refreshCacheI6VolumeEEP5CacheIT_ERK7QString` | none; `purgeCache<Volume>` is not exported (not needed) |
+| After rollback or commit | `_ZN10Repository12refreshCacheI6VolumeEEP5CacheIT_ERK7QString` | Refresh before reopening on 4.x. Without this symbol the Kobo plugin stays inactive. |
 | Layout check | `_ZN17QtMetaTypePrivate23QMetaTypeFunctionHelperI6VolumeLb1EE6CreateEPKv` | Kobalt requires `QMetaType::sizeOf(Volume) == 8` on Qt5 |
 
 So the write path C4 builds on 6.0 carries over to 4.38 if the code keeps
