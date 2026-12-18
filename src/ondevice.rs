@@ -134,7 +134,7 @@ pub fn map(root: &Path, content_id: &str, original_hash: &str, live: bool) -> Re
     root,
     DeviceBook::File {
       hash: hash.clone(),
-      path: book.onboard_path().to_string(),
+      path: book.storage_path(),
       title: book.title.clone(),
       author: book.author.clone(),
     },

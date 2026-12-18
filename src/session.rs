@@ -418,6 +418,11 @@ impl Session {
       None if family == "Tolino" => PointFlavor::AllNodes,
       None => PointFlavor::JoinText,
     };
+    if let Some(id) = options.content_id.as_deref().filter(|_| options.live) {
+      if let Err(error) = crate::cwa::auto_map(&device, id, options.timeout) {
+        eprintln!("nickelinksync: CWA auto-mapping unavailable: {error}");
+      }
+    }
     let books = select(
       device.db.sideloaded_books()?,
       options.book.as_deref(),
@@ -495,7 +500,7 @@ impl Session {
     }
     // A kepub never reaches the server under its own checksum: KOReader
     // knows the book by its original EPUB, so only a mapping syncs it.
-    if book.is_kepub() || book.onboard_path().ends_with(".kepub.epub") {
+    if book.is_kepub() || book.storage_path().ends_with(".kepub.epub") {
       return Identity::Skip {
         hash: Some(hash),
         kind: "not-mapped",
@@ -558,7 +563,7 @@ impl Session {
         },
       };
     }
-    if book.is_kepub() || book.onboard_path().ends_with(".kepub.epub") {
+    if book.is_kepub() || book.storage_path().ends_with(".kepub.epub") {
       return Identity::Skip {
         hash: Some(hash),
         kind: "not-mapped",
@@ -1245,7 +1250,7 @@ pub fn select(mut books: Vec<Book>, filter: Option<&str>, content_id: Option<&st
   if let Some(filter) = filter {
     let filter = filter.to_lowercase();
     books.retain(|b| {
-      b.onboard_path().to_lowercase().contains(&filter)
+      b.storage_path().to_lowercase().contains(&filter)
         || b
           .title
           .as_deref()
