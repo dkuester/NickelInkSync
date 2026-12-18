@@ -464,9 +464,10 @@ selbst wurde nur an den beiden Kobos getestet.
   sein** (`device prepare`, wieder nach dem Zuordnen oder Hinzufügen von
   Büchern): Ohne das holt das Plugin weiterhin, sendet aber nichts und sagt
   das („Gerät nicht vorbereitet“). Ein kepub ohne Zuordnung synchronisiert nie.
-- Es gibt **kein „Jetzt synchronisieren“ und kein Zuordnen auf dem Gerät**:
-  Vorgemerkte Bücher gehen beim nächsten WLAN hinaus (beim Öffnen oder
-  Verlassen eines beliebigen Buchs), zugeordnet wird am Rechner.
+- **„Jetzt synchronisieren“ und Zuordnen auf dem Gerät** gibt es in der
+  eigenen Oberfläche des Plugins (siehe unten). Ohne sie gehen vorgemerkte
+  Bücher weiter beim nächsten WLAN hinaus (beim Öffnen oder Verlassen eines
+  beliebigen Buchs), und zugeordnet wird am Rechner.
 - Vor dem ersten Einsatz die **Datenbank des Geräts sichern**
   (`.kobo/KoboReader.sqlite` per USB wegkopieren). Das Plugin und
   `pull --write` legen einmal am Tag eine eigene Sicherung an
