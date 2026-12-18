@@ -476,9 +476,10 @@ dialog itself was tested on the two Kobos only.
   computer first (`device prepare`, again after mapping or adding
   books): without it the plugin still fetches, but sends nothing and says
   so ("Gerät nicht vorbereitet"). A kepub without a mapping never syncs.
-- There is **no "sync now" and no mapping on the device** yet: pending
-  books go out the next time Wi-Fi is up (when you open or leave any
-  book), and books are mapped on the computer.
+- **"Sync now" and mapping on the device** are in the plugin's own screen
+  (see below). Without it, pending books still go out the next time Wi-Fi
+  is up (when you open or leave any book), and books are mapped on the
+  computer.
 - Before the first use, **back up the device database**
   (`.kobo/KoboReader.sqlite`, copy it away over USB). The plugin and
   `pull --write` keep a backup of their own once a day
