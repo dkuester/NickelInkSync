@@ -54,9 +54,9 @@ same write path as the Kobo; PR #105), moved here from 0.1.0 on 2026-11-07.
 All three are merged (state of 2026-11-30). **Only C5 was tested on a device**
 (Kobo Clara BW 6.0.279225 and Libra 2 4.38.23852); C6 and C7 are built and
 were checked in the Nickel VM, in fixtures and in code, not on any device.
-**Tagged on 2026-12-18:** `v0.1.1` on `414f54c` (the merge of PR #111), the
-release workflow built all assets, and the release waits as a draft for the
-owner to publish it. The owner will still test the Tolino Shine Color, and
+**Tagged and published on 2026-12-18:** `v0.1.1` on `414f54c` (the merge of PR #111), the
+release workflow built all assets, and the release is published and marked as the
+latest one. The owner will still test the Tolino Shine Color, and
 the Kobo tests for C6 stay open until the owner has access to Kobo devices
 again; the release notes say plainly that C6 and C7 were not tested on a
 device. The Kobo and Tolino plugin is not

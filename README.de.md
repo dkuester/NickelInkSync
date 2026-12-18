@@ -25,7 +25,7 @@ teilen.
 > findest du in [SCOPE.md](SCOPE.md), die nächsten Schritte in
 > [ROADMAP.md](ROADMAP.md) (beides auf Englisch).
 >
-> **Download:** Release 0.1.0 ist veröffentlicht, siehe [Releases](https://github.com/dkuester/NickelInkSync/releases/tag/v0.1.0). Release 0.1.1 ist getaggt und die Dateien sind gebaut; er bleibt ein Entwurf, bis der Besitzer ihn veröffentlicht.
+> **Download:** Release 0.1.1 ist veröffentlicht, siehe [Releases](https://github.com/dkuester/NickelInkSync/releases/tag/v0.1.1). Was am Gerät geprüft ist und was nicht, steht in den Release-Notes.
 
 ## Projektstand
 
