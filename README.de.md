@@ -25,11 +25,11 @@ teilen.
 > findest du in [SCOPE.md](SCOPE.md), die nächsten Schritte in
 > [ROADMAP.md](ROADMAP.md) (beides auf Englisch).
 >
-> **Download:** Release 0.1.0 ist veröffentlicht, siehe [Releases](https://github.com/dkuester/NickelInkSync/releases/tag/v0.1.0).
+> **Download:** Release 0.1.0 ist veröffentlicht, siehe [Releases](https://github.com/dkuester/NickelInkSync/releases/tag/v0.1.0). Release 0.1.1 ist getaggt und die Dateien sind gebaut; er bleibt ein Entwurf, bis der Besitzer ihn veröffentlicht.
 
 ## Projektstand
 
-*Stand: 2026-11-30.*
+*Stand: 2026-12-18.*
 
 - **Kobo- und Tolino-Plugin: umgesetzt, nicht in aktiver Entwicklung.**
   Das Plugin arbeitet wie [unten](#plugin-für-kobo-und-tolino-experimentell)

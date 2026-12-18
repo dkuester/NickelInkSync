@@ -23,11 +23,11 @@ the same progress.
 > rests on are in [SCOPE.md](SCOPE.md), the next steps are in
 > [ROADMAP.md](ROADMAP.md).
 >
-> **Download:** release 0.1.0 is published, see [Releases](https://github.com/dkuester/NickelInkSync/releases/tag/v0.1.0).
+> **Download:** release 0.1.0 is published, see [Releases](https://github.com/dkuester/NickelInkSync/releases/tag/v0.1.0). Release 0.1.1 is tagged and its files are built; it stays a draft until the owner publishes it.
 
 ## Project status
 
-*Status as of 2026-11-30.*
+*Status as of 2026-12-18.*
 
 - **Kobo and Tolino plugin: implemented, not under active development.**
   The plugin works as described [below](#plugin-for-kobo-and-tolino-experimental),
