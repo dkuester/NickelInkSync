@@ -48,6 +48,47 @@ fn partial_md5_matches_koreader() {
 }
 
 #[test]
+fn uuid_kepubs_require_an_individual_marker_and_a_download() {
+  let root = fake_device(
+    "uuid-opt-in",
+    "kobo-clarabw-4.46-placeholder-books.sql",
+    common::KOBO_VERSION,
+  );
+  let conn = rusqlite::Connection::open(root.join(".kobo/KoboReader.sqlite")).unwrap();
+  let selected = "01234567-89ab-cdef-0123-456789abcdef";
+  let other = "11234567-89ab-cdef-0123-456789abcdef";
+  let malformed = "x1234567-89ab-cdef-0123-456789abcdef";
+  let files = root.join(".kobo/kepub");
+  fs::create_dir_all(&files).unwrap();
+  for id in [selected, other, malformed] {
+    conn
+      .execute(
+        "INSERT INTO content (ContentID, ContentType, MimeType, ___UserID)
+       VALUES (?1, 6, 'application/x-kobo-epub+zip', 'test')",
+        [id],
+      )
+      .unwrap();
+    fs::write(files.join(id), []).unwrap();
+  }
+  drop(conn);
+  let device = Device::open(&root, false).unwrap();
+  let books = || device.db.sideloaded_books().unwrap();
+  let before = books();
+  assert!(before.iter().all(|b| b.content_id.starts_with("file:")));
+  let markers = root.join(".adds/NickelInkSync/uuid-kepubs");
+  fs::create_dir_all(&markers).unwrap();
+  fs::write(markers.join(selected), []).unwrap();
+  fs::write(markers.join(malformed), []).unwrap();
+  let after = books();
+  assert_eq!(after.len(), before.len() + 1);
+  assert!(after.iter().any(|b| b.content_id == selected));
+  fs::remove_file(files.join(selected)).unwrap();
+  assert_eq!(books().len(), before.len());
+  drop(device);
+  fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
 fn kobo_device() {
   let root = fake_device(
     "kobo",

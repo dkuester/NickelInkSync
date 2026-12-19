@@ -70,21 +70,23 @@ impl Device {
     let firmware = std::fs::read_to_string(root.join(".kobo/version"))
       .ok()
       .and_then(|line| Firmware::parse(&line));
+    let mut db = if live {
+      DeviceDb::open_live(&db_path)?
+    } else {
+      DeviceDb::open_snapshot(&db_path)?
+    };
+    db.root = Some(root.to_owned());
     Ok(Device {
       root: root.to_path_buf(),
       firmware,
-      db: if live {
-        DeviceDb::open_live(&db_path)?
-      } else {
-        DeviceDb::open_snapshot(&db_path)?
-      },
+      db,
       live,
     })
   }
 
   /// Where the book file is on the mounted storage.
   pub fn book_file(&self, book: &Book) -> PathBuf {
-    self.root.join(book.onboard_path())
+    self.root.join(book.storage_path())
   }
 
   pub fn db_path(&self) -> PathBuf {
@@ -580,6 +582,7 @@ impl Firmware {
     match self.model_id.rsplit('-').next()?.trim_start_matches('0') {
       "388" => Some("Kobo Libra 2"),
       "391" => Some("Kobo Clara BW"),
+      "390" => Some("Kobo Libra Colour"),
       "693" => Some("Tolino Shine Color"),
       _ => None,
     }
@@ -606,12 +609,20 @@ pub struct Book {
 }
 
 impl Book {
-  /// Path relative to the root of the device storage.
+  /// ContentID with the old Kobo `file:` prefix removed.
   pub fn onboard_path(&self) -> &str {
     self
       .content_id
       .strip_prefix(ONBOARD)
       .unwrap_or(&self.content_id)
+  }
+
+  /// Path relative to the root of the device storage.
+  pub fn storage_path(&self) -> String {
+    if self.is_kepub() && is_uuid(&self.content_id) {
+      return format!(".kobo/kepub/{}", self.content_id);
+    }
+    self.onboard_path().to_string()
   }
 
   /// Nickel reads the file as a kepub. A Tolino reads a `.kepub.epub` as a
@@ -621,9 +632,18 @@ impl Book {
   }
 }
 
+pub(crate) fn is_uuid(id: &str) -> bool {
+  id.len() == 36
+    && id.bytes().enumerate().all(|(i, b)| match i {
+      8 | 13 | 18 | 23 => b == b'-',
+      _ => b.is_ascii_hexdigit(),
+    })
+}
+
 /// The opened `KoboReader.sqlite`.
 pub struct DeviceDb {
   conn: Connection,
+  root: Option<PathBuf>,
 }
 
 impl DeviceDb {
@@ -636,7 +656,7 @@ impl DeviceDb {
       format!("{}?immutable=1", file_uri(path)),
       OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_URI,
     )?;
-    Ok(DeviceDb { conn })
+    Ok(DeviceDb { conn, root: None })
   }
 
   /// Opens the database of the running device, read-only, while Nickel
@@ -649,7 +669,7 @@ impl DeviceDb {
       OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_URI,
     )?;
     conn.busy_timeout(std::time::Duration::from_secs(5))?;
-    Ok(DeviceDb { conn })
+    Ok(DeviceDb { conn, root: None })
   }
 
   /// The cached pages Nickel would open `content_id` from instead of at
@@ -661,7 +681,7 @@ impl DeviceDb {
 
   /// Wraps an open connection, for tests with an in-memory database.
   pub fn from_connection(conn: Connection) -> Self {
-    DeviceDb { conn }
+    DeviceDb { conn, root: None }
   }
 
   /// `DbVersion`: 176 on Kobo 4.46, 220 on Tolino 5.18.
@@ -680,16 +700,22 @@ impl DeviceDb {
     )
   }
 
-  /// Books with a `ContentID` under `file:///mnt/onboard/`, by path.
+  /// Store and CWA rows look alike. Only include explicitly selected UUIDs.
   pub fn sideloaded_books(&self) -> Result<Vec<Book>, rusqlite::Error> {
+    let opted_in = self
+      .root
+      .as_ref()
+      .map(|root| root.join(crate::prepare::DIR).join("uuid-kepubs"));
     let mut stmt = self.conn.prepare(
       "SELECT ContentID, Title, Attribution, MimeType, ChapterIDBookmarked,
               ___PercentRead, DateLastRead, ReadStatus
        FROM content
-       WHERE ContentType = '6' AND ContentID LIKE ?1 || '%'
+       WHERE ContentType = '6' AND (ContentID LIKE ?1 || '%'
+         OR (?2 AND MimeType = 'application/x-kobo-epub+zip' AND length(ContentID) = 36))
        ORDER BY ContentID",
     )?;
-    let books = stmt.query_map([ONBOARD], |row| {
+    let enabled = opted_in.as_ref().is_some_and(|dir| dir.is_dir());
+    let books = stmt.query_map(rusqlite::params![ONBOARD, enabled], |row| {
       Ok(Book {
         content_id: row.get(0)?,
         title: row.get(1)?,
@@ -701,7 +727,18 @@ impl DeviceDb {
         read_status: row.get::<_, Option<i64>>(7)?.unwrap_or(0),
       })
     })?;
-    books.collect()
+    let mut books = books.collect::<Result<Vec<_>, _>>()?;
+    books.retain(|book| {
+      let id = &book.content_id;
+      id.starts_with(ONBOARD)
+        || (is_uuid(id)
+          && opted_in.as_ref().is_some_and(|dir| dir.join(id).is_file())
+          && self
+            .root
+            .as_ref()
+            .is_some_and(|root| root.join(book.storage_path()).is_file()))
+    });
+    Ok(books)
   }
 }
 
@@ -737,7 +774,30 @@ mod tests {
     )
     .unwrap();
     assert_eq!(fw.model_name(), Some("Kobo Libra 2"));
+    let fw = Firmware::parse(
+      "N4283C0008498,4.9.77,4.46.23852,4.9.77,4.9.77,00000000-0000-0000-0000-000000000390\n",
+    )
+    .unwrap();
+    assert_eq!(fw.model_name(), Some("Kobo Libra Colour"));
     assert!(Firmware::parse("garbage").is_none());
+  }
+
+  #[test]
+  fn uuid_kepub_uses_kobo_cache_path() {
+    let book = Book {
+      content_id: "01234567-89ab-cdef-0123-456789abcdef".into(),
+      title: Some("Test book".into()),
+      author: Some("Test author".into()),
+      mime_type: "application/x-kobo-epub+zip".into(),
+      position: None,
+      percent_read: 0,
+      last_read: None,
+      read_status: 0,
+    };
+    assert_eq!(
+      book.storage_path(),
+      ".kobo/kepub/01234567-89ab-cdef-0123-456789abcdef"
+    );
   }
 
   #[test]

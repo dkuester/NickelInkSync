@@ -307,15 +307,13 @@ pub fn prepare(
         on_device.insert(
           hash,
           OnDevice {
-            path: book.onboard_path().to_string(),
+            path: book.storage_path(),
             title: book.title.clone(),
             file,
           },
         );
       }
-      Err(e) => report
-        .failed
-        .push((book.onboard_path().to_string(), e.to_string())),
+      Err(e) => report.failed.push((book.storage_path(), e.to_string())),
     }
   }
 

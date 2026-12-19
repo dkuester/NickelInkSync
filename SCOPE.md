@@ -422,7 +422,9 @@ Tolino. The database is in WAL mode. Not checked yet: comments and CDATA
 in the 6.0 Adobe point, and highlights.
 
 **Store vs. sideloaded**: store books have UUID `ContentID`s on both
-firmware lines; filtering on `file:///mnt/onboard/` is enough.
+firmware lines. CWA downloads can have the same layout. The default filter
+keeps only `file:///mnt/onboard/`. Users can opt in individual DRM-free
+UUID downloads as described in the README. Store books remain out of scope.
 
 **Cross-device sample**: *Heat 2* is on both reference devices, but as two
 different files (calibre kepub on the Kobo, a converted EPUB on the Tolino).

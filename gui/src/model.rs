@@ -159,7 +159,7 @@ fn load_nickel(
         .clone()
         .unwrap_or_else(|| book.onboard_path().to_string()),
       author: book.author.clone(),
-      file: book.onboard_path().to_string(),
+      file: book.storage_path(),
       group,
       percent: book
         .position
