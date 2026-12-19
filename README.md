@@ -23,7 +23,7 @@ the same progress.
 > rests on are in [SCOPE.md](SCOPE.md), the next steps are in
 > [ROADMAP.md](ROADMAP.md).
 >
-> **Download:** release 0.1.0 is published, see [Releases](https://github.com/dkuester/NickelInkSync/releases/tag/v0.1.0). Release 0.1.1 is tagged and its files are built; it stays a draft until the owner publishes it.
+> **Download:** release 0.1.1 is published, see [Releases](https://github.com/dkuester/NickelInkSync/releases/tag/v0.1.1). What was tested on a device and what was not is in the release notes.
 
 ## Project status
 
